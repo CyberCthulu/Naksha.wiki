@@ -1,6 +1,7 @@
 
 ![Untitled](https://github.com/user-attachments/assets/eb5c524e-7457-42b8-bfee-76f3ff073941)
 
+``` SQL
 
 -- users: stores credentials and birth-profile
 CREATE TABLE users (
@@ -110,6 +111,8 @@ CREATE TABLE usage_events (
   metadata    JSONB,
   created_at  TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
 );
+
+```
 
 -- Relationships overview:
 -- users 1–* charts, conversations, journals, subscriptions, purchases, reports, notifications, usage_events
