@@ -113,10 +113,126 @@ CREATE TABLE usage_events (
 );
 
 ```
+🧭 RELATIONSHIP OVERVIEW (Refined)
+🧑 users is the central entity:
+All other major data entities tie back to a single user.
 
--- Relationships overview:
--- users 1–* charts, conversations, journals, subscriptions, purchases, reports, notifications, usage_events
--- charts 1–* conversations, journals, reports
--- conversations 1–* messages
--- (subscriptions: enforce one active per user via application logic)
+users
+│
+├── 1 ────< charts
+│         ├── 1 ────< conversations
+│         ├── 1 ────< journals
+│         └── 1 ────< reports
+│
+├── 1 ────< conversations
+│           └── 1 ────< messages
+│
+├── 1 ────< journals
+├── 1 ────< subscriptions
+├── 1 ────< purchases
+├── 1 ────< reports
+├── 1 ────< notifications
+└── 1 ────< usage_events
+
+🔍 INDIVIDUAL RELATIONSHIP EXPLANATION
+📌 1. users ↔ charts
+Type: One-to-many
+
+Meaning: A user can create multiple natal or derived charts.
+
+Use Case: Used for all personalized astrology calculations.
+
+📌 2. charts ↔ conversations
+Type: One-to-many
+
+Meaning: Each conversation may be tied to a specific chart (e.g., natal reading chat).
+
+Note: chart_id is optional in the schema, but logically, most conversations will reference a chart.
+
+📌 3. charts ↔ journals
+Type: One-to-many
+
+Meaning: Users may write multiple reflections based on one chart.
+
+Use Case: After reading a report or interacting with a bot, a user may journal insights.
+
+📌 4. charts ↔ reports
+Type: One-to-many
+
+Meaning: Each chart can have multiple types of reports generated.
+
+Example: One natal chart can produce a natal report, a transit timeline, and a compatibility summary.
+
+📌 5. users ↔ conversations
+Type: One-to-many
+
+Meaning: Users can have multiple chat sessions (each potentially tied to a different chart).
+
+Use Case: Repeated spiritual inquiry, different context per session.
+
+📌 6. conversations ↔ messages
+Type: One-to-many
+
+Meaning: A conversation contains many turns between the user and the bot.
+
+📌 7. users ↔ journals
+Type: One-to-many
+
+Meaning: Journals belong to a user directly, even if they’re not tied to a chart.
+
+📌 8. users ↔ subscriptions
+Type: One-to-many
+
+Note: Business logic enforces only one active subscription at a time.
+
+Use Case: Tracks upgrade/downgrade history over time.
+
+📌 9. users ↔ purchases
+Type: One-to-many
+
+Meaning: Tracks all one-off user purchases, such as custom reports or cosmetic add-ons.
+
+📌 10. users ↔ reports
+Type: One-to-many
+
+Note: Dual ownership — report is tied to both user and chart.
+
+Use Case: Allows fetching all reports created by a user across all charts.
+
+📌 11. users ↔ notifications
+Type: One-to-many
+
+Meaning: Each notification is tied to one user.
+
+Use Case: Personal daily readings, new transit alerts.
+
+📌 12. users ↔ usage_events
+Type: One-to-many
+
+Meaning: App logs like “generated_chart”, “opened_report”, or “clicked_recommendation”.
+
+
+summary Table Format 
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+Parent | Child | Cardinality | Notes
+-- | -- | -- | --
+users | charts | 1 → many | User can create many charts
+charts | conversations | 1 → many | Chat sessions per chart
+charts | journals | 1 → many | Reflections per chart
+charts | reports | 1 → many | Reports per chart
+users | conversations | 1 → many | Direct access to conversations
+conversations | messages | 1 → many | Message history per session
+users | journals | 1 → many | Journals not tied to charts
+users | subscriptions | 1 → many | Time-sequenced plans
+users | purchases | 1 → many | Track individual transactions
+users | reports | 1 → many | All generated reports
+users | notifications | 1 → many | Personalized alerts
+users | usage_events | 1 → many | Behavior logs
+
+</body></html><!--EndFragment-->
+</body>
+</html>
 
