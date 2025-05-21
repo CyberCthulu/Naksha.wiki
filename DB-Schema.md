@@ -212,27 +212,21 @@ Type: One-to-many
 Meaning: App logs like “generated_chart”, “opened_report”, or “clicked_recommendation”.
 
 
-summary Table Format 
 
-<html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Parent | Child | Cardinality | Notes
--- | -- | -- | --
-users | charts | 1 → many | User can create many charts
-charts | conversations | 1 → many | Chat sessions per chart
-charts | journals | 1 → many | Reflections per chart
-charts | reports | 1 → many | Reports per chart
-users | conversations | 1 → many | Direct access to conversations
-conversations | messages | 1 → many | Message history per session
-users | journals | 1 → many | Journals not tied to charts
-users | subscriptions | 1 → many | Time-sequenced plans
-users | purchases | 1 → many | Track individual transactions
-users | reports | 1 → many | All generated reports
-users | notifications | 1 → many | Personalized alerts
-users | usage_events | 1 → many | Behavior logs
+### 📊 Relationships Overview
 
-</body></html><!--EndFragment-->
-</body>
-</html>
+| Parent        | Child         | Cardinality | Notes                             |
+|---------------|---------------|-------------|-----------------------------------|
+| users         | charts        | 1 → many    | User can create many charts       |
+| charts        | conversations | 1 → many    | Chat sessions per chart           |
+| charts        | journals      | 1 → many    | Reflections per chart             |
+| charts        | reports       | 1 → many    | Reports per chart                 |
+| users         | conversations | 1 → many    | Direct access to conversations    |
+| conversations | messages      | 1 → many    | Message history per session       |
+| users         | journals      | 1 → many    | Journals not tied to charts       |
+| users         | subscriptions | 1 → many    | Time-sequenced plans              |
+| users         | purchases     | 1 → many    | Track individual transactions     |
+| users         | reports       | 1 → many    | All generated reports             |
+| users         | notifications | 1 → many    | Personalized alerts               |
+| users         | usage_events  | 1 → many    | Behavior logs                     |
 
