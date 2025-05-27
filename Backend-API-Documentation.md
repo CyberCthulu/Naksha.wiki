@@ -4,9 +4,9 @@
 
 ## Error Responses
 
-### Authentication Required (401)
+### 401 Authentication Required
 
-Returned when a protected endpoint is accessed without a valid JWT.
+Returned when accessing a protected endpoint without a valid JWT.
 
 **Response:**
 
@@ -16,9 +16,9 @@ Returned when a protected endpoint is accessed without a valid JWT.
 }
 ```
 
-### Forbidden (403)
+### 403 Forbidden
 
-Returned when a user attempts to access or modify a resource they do not own.
+Returned when attempting to access or modify a resource owned by another user.
 
 **Response:**
 
@@ -28,9 +28,9 @@ Returned when a user attempts to access or modify a resource they do not own.
 }
 ```
 
-### Validation Error (400)
+### 400 Validation Error
 
-Returned when request body fails schema validation. Contains field-level errors.
+Returned when request body fails schema validation. Contains field-level details.
 
 **Response:**
 
@@ -38,14 +38,14 @@ Returned when request body fails schema validation. Contains field-level errors.
 {
   "message": "Validation error",
   "errors": {
-    "field_name": "Error description"
+    "field_name": "Description of issue"
   }
 }
 ```
 
-### Internal Server Error (500)
+### 500 Internal Server Error
 
-Returned for unhandled exceptions.
+Returned for unexpected server exceptions.
 
 **Response:**
 
@@ -63,7 +63,7 @@ Returned for unhandled exceptions.
 
 **Auth:** Required
 
-Returns the authenticated user profile.
+Returns the authenticated user's profile.
 
 **Response (200):**
 
@@ -78,11 +78,6 @@ Returns the authenticated user profile.
     "birth_time": "13:55:00",
     "birth_location": "Redwood City, CA",
     "time_zone": "America/Los_Angeles",
-    "preferences": {
-      "chart_style": "dark",
-      "zodiac_system": "sidereal",
-      "notifications": { "daily": true, "retrogrades": false }
-    },
     "created_at": "2025-05-26T20:00:00Z",
     "updated_at": "2025-05-26T20:00:00Z"
   }
@@ -147,7 +142,7 @@ Authenticates a user and returns a JWT.
 
 **Auth:** Required
 
-Invalidates the current JWT (if token revocation is implemented) or client should discard token.
+Optional: invalidates server-side session or instructs client to discard the JWT.
 
 **Response (200):**
 
@@ -161,17 +156,18 @@ Invalidates the current JWT (if token revocation is implemented) or client shoul
 
 **Auth:** Required
 
-Update user profile or preferences.
+Update user profile details.
 
-**Request:**
+**Request:** *(any subset)*
 
 ```json
 {
   "first_name": "Rudy",
-  "preferences": {
-    "chart_style": "minimal",
-    "zodiac_system": "tropical"
-  }
+  "last_name": "Chaudhary",
+  "birth_date": "1997-09-15",
+  "birth_time": "13:55:00",
+  "birth_location": "Los Angeles, CA",
+  "time_zone": "America/Los_Angeles"
 }
 ```
 
@@ -191,7 +187,7 @@ Update user profile or preferences.
 
 **Auth:** Required
 
-Retrieve all charts belonging to the user.
+Retrieve all charts for the user.
 
 **Response (200):**
 
@@ -202,7 +198,6 @@ Retrieve all charts belonging to the user.
       "id": 101,
       "user_id": 42,
       "name": "Natal Chart",
-      "chart_type": "natal",
       "chart_data": { /* JSONB: planet positions, houses, aspects */ },
       "created_at": "2025-05-26T20:10:00Z",
       "updated_at": "2025-05-26T20:10:00Z"
@@ -222,7 +217,6 @@ Create a new chart record.
 ```json
 {
   "name": "Eclipse Transit",
-  "chart_type": "transit",
   "chart_data": { /* JSONB payload */ }
 }
 ```
@@ -233,7 +227,11 @@ Create a new chart record.
 {
   "chart": {
     "id": 102,
-    /* full chart object as above */
+    "user_id": 42,
+    "name": "Eclipse Transit",
+    "chart_data": { /* JSONB */ },
+    "created_at": "2025-05-26T20:15:00Z",
+    "updated_at": "2025-05-26T20:15:00Z"
   }
 }
 ```
@@ -259,7 +257,7 @@ Retrieve a single chart by ID.
 
 **Auth:** Required
 
-Update chart metadata (e.g., name).
+Update chart name.
 
 **Request:**
 
@@ -285,7 +283,7 @@ Update chart metadata (e.g., name).
 
 **Auth:** Required
 
-Delete (soft-delete) a chart.
+Delete a chart permanently.
 
 **Response (200):**
 
@@ -303,7 +301,7 @@ Delete (soft-delete) a chart.
 
 **Auth:** Required
 
-Start a new AI chat session linked to a chart.
+Start a new AI conversation linked to a chart.
 
 **Request:**
 
@@ -338,24 +336,7 @@ Fetch all messages in a conversation.
 
 ```json
 {
-  "messages": [
-    {
-      "id": 301,
-      "conversation_id": 201,
-      "sender": "user",
-      "content": "What does my Saturn return teach me?",
-      "prompt_template": "saturn_return_v1",
-      "created_at": "2025-05-26T20:21:00Z"
-    },
-    {
-      "id": 302,
-      "conversation_id": 201,
-      "sender": "bot",
-      "content": "Your Saturn return marks a turning point...",
-      "prompt_template": "saturn_return_v1",
-      "created_at": "2025-05-26T20:21:05Z"
-    }
-  ]
+  "messages": [ /* list of messages */ ]
 }
 ```
 
@@ -363,7 +344,7 @@ Fetch all messages in a conversation.
 
 **Auth:** Required
 
-Send a message and receive an AI response.
+Send a user message and receive the AI response.
 
 **Request:**
 
@@ -396,23 +377,13 @@ Send a message and receive an AI response.
 
 **Auth:** Required
 
-List all journal entries for the user.
+List all journal entries.
 
 **Response (200):**
 
 ```json
 {
-  "journals": [
-    {
-      "id": 401,
-      "user_id": 42,
-      "chart_id": 101,
-      "prompt_template": "daily_reflection_v1",
-      "content": "I felt transformative energy during the eclipse...",
-      "created_at": "2025-05-26T20:30:00Z",
-      "updated_at": "2025-05-26T20:30:00Z"
-    }
-  ]
+  "journals": [ /* array of journal objects */ ]
 }
 ```
 
@@ -454,17 +425,7 @@ Retrieve all saved reports.
 
 ```json
 {
-  "reports": [
-    {
-      "id": 501,
-      "user_id": 42,
-      "chart_id": 101,
-      "report_type": "deep_natal",
-      "report_data": { /* structured JSON data */ },
-      "created_at": "2025-05-26T20:35:00Z",
-      "updated_at": "2025-05-26T20:35:00Z"
-    }
-  ]
+  "reports": [ /* array of report objects */ ]
 }
 ```
 
@@ -499,24 +460,13 @@ Generate and save an astrology report.
 
 **Auth:** Required
 
-List all scheduled or sent notifications.
+List all notifications.
 
 **Response (200):**
 
 ```json
 {
-  "notifications": [
-    {
-      "id": 601,
-      "user_id": 42,
-      "type": "daily",
-      "message": "Your Moon is in Taurus today",
-      "target_date": "2025-05-27T07:00:00Z",
-      "is_read": false,
-      "created_at": "2025-05-26T20:45:00Z",
-      "sent_at": null
-    }
-  ]
+  "notifications": [ /* array of notification objects */ ]
 }
 ```
 
@@ -552,22 +502,13 @@ Schedule a new notification.
 
 **Auth:** Required
 
-Get current user subscription.
+Get the current subscription.
 
 **Response (200):**
 
 ```json
 {
-  "subscription": {
-    "id": 701,
-    "user_id": 42,
-    "plan": "pro",
-    "status": "active",
-    "start_date": "2025-05-01",
-    "end_date": "2025-06-01",
-    "created_at": "2025-05-01T12:00:00Z",
-    "updated_at": "2025-05-01T12:00:00Z"
-  }
+  "subscription": { /* subscription object */ }
 }
 ```
 
@@ -598,7 +539,7 @@ Create a new subscription.
 
 **Auth:** Required
 
-Update or cancel a subscription (e.g., status change).
+Update or cancel a subscription.
 
 **Request:**
 
@@ -612,7 +553,7 @@ Update or cancel a subscription (e.g., status change).
 
 ```json
 {
-  "subscription": { /* updated object */ }
+  "subscription": { /* updated subscription object */ }
 }
 ```
 
@@ -626,17 +567,7 @@ List all user purchases.
 
 ```json
 {
-  "purchases": [
-    {
-      "id": 801,
-      "user_id": 42,
-      "product_type": "cosmetic",
-      "product_id": "chart_skin_dark",
-      "amount": 2.99,
-      "currency": "USD",
-      "purchase_date": "2025-05-26T20:50:00Z"
-    }
-  ]
+  "purchases": [ /* array of purchase objects */ ]
 }
 ```
 
@@ -644,7 +575,7 @@ List all user purchases.
 
 **Auth:** Required
 
-Create a new purchase record.
+Create a new purchase.
 
 **Request:**
 
@@ -688,13 +619,7 @@ Record an analytics or audit event.
 
 ```json
 {
-  "event": {
-    "id": 901,
-    "user_id": 42,
-    "event_type": "chart_view",
-    "metadata": { "chart_id": 101 },
-    "created_at": "2025-05-26T20:55:00Z"
-  }
+  "event": { /* full event object */ }
 }
 ```
 
@@ -703,7 +628,7 @@ Record an analytics or audit event.
 ## Notes
 
 * All dates and timestamps use ISO 8601 format (UTC).
-* IDs are numeric and correspond to primary keys in the database schema.
-* JSONB fields (`chart_data`, `report_data`, `preferences`, `metadata`) allow flexible payloads.
-* Soft deletion is implemented via `deleted_at` on mutable entities (charts, reports, messages).
+* IDs correspond to primary keys in the database.
+* JSONB fields (`chart_data`, `report_data`, `metadata`) allow flexible structures.
+* Deletion endpoints remove records permanently.
 * Validation errors return a 400 with `errors` mapping field names to messages.
